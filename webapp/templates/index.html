@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NYU Project Part 4 - Sentiment Dashboard</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin: 24px; }
+      .muted { color: #666; }
+      table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+      th, td { padding: 10px; border-bottom: 1px solid #eee; vertical-align: top; }
+      th { text-align: left; background: #fafafa; position: sticky; top: 0; }
+      .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+      .pos { background: #e8fff0; color: #116b2b; }
+      .neu { background: #f2f2f2; color: #444; }
+      .neg { background: #ffecec; color: #8a1f1f; }
+      .topbar { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+      form { display: inline; }
+      button { padding: 6px 10px; border: 1px solid #ddd; background: white; border-radius: 8px; cursor: pointer; }
+      button:hover { background: #f7f7f7; }
+      .text { max-width: 720px; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <h2 style="margin:0;">Sentiment Dashboard</h2>
+      <div class="muted">DB: {{ db_path }}</div>
+      <div class="muted">Showing latest {{ limit }}</div>
+      <form method="post" action="{{ url_for('reset') }}" onsubmit="return confirm('Delete local DB and reset?');">
+        <button type="submit">Reset DB</button>
+      </form>
+    </div>
+
+    {% if rows|length == 0 %}
+      <p class="muted">No data yet. Put a CSV in <code>data/</code> and run <code>python run_pipeline.py</code>.</p>
+    {% else %}
+      <table>
+        <thead>
+          <tr>
+            <th>Label</th>
+            <th>Score</th>
+            <th>Text</th>
+            <th>Source</th>
+            <th>At</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td>
+                {% set cls = 'neu' %}
+                {% if r['label'] == 'positive' %}{% set cls = 'pos' %}{% endif %}
+                {% if r['label'] == 'negative' %}{% set cls = 'neg' %}{% endif %}
+                <span class="pill {{ cls }}">{{ r['label'] }}</span>
+              </td>
+              <td>{{ '%.3f'|format(r['score']) }}</td>
+              <td class="text">{{ r['text'] }}</td>
+              <td class="muted">{{ r['source_file'] }}:{{ r['source_row'] }}</td>
+              <td class="muted">{{ r['created_at'] }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </body>
+</html>
+
+

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retail Analytics Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; padding: 20px; color: #333; }
+        h1 { color: #2c3e50; text-align: center; margin-bottom: 30px; }
+        h2 { color: #34495e; border-bottom: 2px solid #ddd; padding-bottom: 10px; margin-top: 0; }
+        
+        .container { max-width: 1000px; margin: 0 auto; }
+        
+        /* 卡片样式 */
+        .card { background: white; padding: 20px; margin-bottom: 25px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        
+        /* 按钮样式 */
+        .btn { 
+            background-color: #3498db; color: white; padding: 12px 24px; 
+            text-decoration: none; border: none; border-radius: 5px; 
+            cursor: pointer; font-size: 16px; transition: background 0.3s;
+            display: block; width: 100%; box-sizing: border-box;
+        }
+        .btn:hover { background-color: #2980b9; }
+
+        /* 表格样式 */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #eee; padding: 12px; text-align: left; }
+        th { background-color: #f8f9fa; color: #2c3e50; font-weight: 600; }
+        tr:hover { background-color: #f1f1f1; }
+
+        /* 状态颜色 */
+        .score-positive { color: #27ae60; font-weight: bold; }
+        .score-negative { color: #c0392b; font-weight: bold; }
+        .score-neutral { color: #7f8c8d; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📊 End-to-End Retail Analytics</h1>
+
+    <div class="card">
+        <h2>🛠️ Control Panel</h2>
+        <p>Trigger the Machine Learning pipeline to analyze new reviews and update risk scores.</p>
+        <form action="/analyze" method="post">
+            <button type="submit" class="btn">🚀 Run Sentiment Analysis Pipeline</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>⚠️ At-Risk Products (Negative Sentiment)</h2>
+        {% if risk_products %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Product Name</th>
+                    <th>Avg Sentiment</th>
+                    <th>Review Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in risk_products %}
+                <tr>
+                    <td>{{ p.Product_ID }}</td>
+                    <td>{{ p.Name }}</td>
+                    <td class="score-negative">{{ "%.2f"|format(p.Avg_Score) }}</td>
+                    <td>{{ p.Review_Count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>✅ No at-risk products found. (All average scores are positive!)</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>📝 Latest Processed Reviews</h2>
+        {% if recent_reviews %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Review Text</th>
+                    <th style="width: 100px;">Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in recent_reviews %}
+                <tr>
+                    <td>{{ r.Review_Text }}</td>
+                    <td>
+                        {% if r.Sentiment_Score > 0 %}
+                            <span class="score-positive">{{ "%.2f"|format(r.Sentiment_Score) }}</span>
+                        {% elif r.Sentiment_Score < 0 %}
+                            <span class="score-negative">{{ "%.2f"|format(r.Sentiment_Score) }}</span>
+                        {% else %}
+                            <span class="score-neutral">0.00</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No reviews found in database.</p>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>
